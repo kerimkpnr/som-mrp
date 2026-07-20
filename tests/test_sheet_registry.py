@@ -14,8 +14,8 @@ def test_all_sheets_contains_expected_names():
     sheets = SheetRegistry.all_sheets()
 
     assert "Somsan HMD-YRM" in sheets
-    assert "Ürün Ağacı Yapısı" in sheets
-    assert "Geçmiş Somsan-SOM" in sheets
+    assert "ürün ağacı yapısı" in sheets
+    assert "geçmiş somsan-som" in sheets
 
 
 def test_all_sheets_has_no_duplicates():

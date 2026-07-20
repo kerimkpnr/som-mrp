@@ -24,10 +24,10 @@ som_mrp/
     contracts/     # Katmanlar arası sözleşmeler (henüz boş — iskelet)
     domain/        # Domain modelleri (henüz boş — iskelet)
     engine/        # MRP hesaplama motoru (henüz boş — iskelet)
-    errors/        # Özel hata tipleri (reader_errors.py)
-    readers/       # Excel Reader Foundation (workbook_loader, sheet_registry, excel_reader)
+    errors/        # Özel hata tipleri (reader_errors.py, schema_errors.py)
+    readers/       # Excel Reader Foundation + Schema Inspector (workbook_loader, sheet_registry, excel_reader, workbook_schema_inspector)
     repository/    # Repository sözleşmeleri (abstract interface'ler)
-    validation/    # Veri doğrulama (henüz boş — iskelet)
+    validation/    # Sheet contract validator (header seviyesi)
     reports/       # Rapor üretimi (henüz boş — iskelet)
 
 tests/             # pytest test paketi
@@ -52,3 +52,25 @@ mantığı yazılmamıştır. Amaç yalnızca veri okuma altyapısının kurulma
   Henüz dataframe üretmez, yalnızca Workbook/Worksheet nesnelerini döndürür.
 - `SheetNotFoundError` (`som_mrp/errors/reader_errors.py`): Eksik sayfa
   durumunda fırlatılan özel hata tipi.
+
+## SPR-001 Hedefi (TASK-003: Workbook Schema Discovery & Column Contracts)
+
+Bu görevde MRP hesabı, ürün ağacı patlatma veya netleme yazılmamıştır. Amaç,
+gerçek workbook'un (`data/input/mrp çalışması 17.07.2026.xlsx`) şemasını
+salt okunur şekilde incelemek ve merkezi kolon sözleşmelerini kurmaktır.
+Tüm sonuçlar `docs/TASK-003_WORKBOOK_SCHEMA.md` içinde raporlanmıştır.
+
+- `WorkbookSchemaInspector` (`som_mrp/readers/workbook_schema_inspector.py`):
+  Sheet isimlerini ve ilk satır başlıklarını olduğu gibi (dönüştürmeden)
+  okur; boş başlık, yinelenen başlık ve boşta kalan son kolonları tespit eder.
+- `SheetContract` / `sheet_contracts.py` (`som_mrp/contracts/`): Her sheet
+  için gerçek kolon adlarını birebir koruyan, immutable (frozen) sözleşmeler.
+  Kolon birleştirme, alias veya normalize edilmiş alan üretimi yapılmamıştır.
+- `SheetContractValidator` (`som_mrp/validation/sheet_contract_validator.py`):
+  Worksheet başlıklarını contract ile header seviyesinde karşılaştırır;
+  veri satırlarını okumaz.
+- `WorkbookSchemaError`, `MissingRequiredColumnError`, `DuplicateColumnError`
+  (`som_mrp/errors/schema_errors.py`): Şema doğrulama hata tipleri.
+- `SheetRegistry`, gerçek workbook adlarıyla karşılaştırılıp düzeltildi
+  (çoğunlukla büyük/küçük harf farkı) ve eksik olan `satın alma geçmiş`
+  sheet'i (`SATIN_ALMA_GECMISI`) eklendi — ayrıntı için schema raporuna bakınız.
