@@ -26,7 +26,7 @@ som_mrp/
     engine/        # MRP hesaplama motoru (henüz boş — iskelet)
     errors/        # Özel hata tipleri (reader_errors.py, schema_errors.py)
     readers/       # Excel Reader Foundation + Schema Inspector + DataFrame Reader (workbook_loader, sheet_registry, excel_reader, workbook_schema_inspector, dataframe_reader)
-    repository/    # Repository sözleşmeleri (abstract interface'ler)
+    repository/    # Repository sözleşmeleri (abstract interface'ler) + excel/ (Excel-backed implementasyonlar)
     validation/    # Sheet contract validator (header seviyesi)
     reports/       # Rapor üretimi (henüz boş — iskelet)
 
@@ -34,8 +34,9 @@ tests/             # pytest test paketi
 main.py            # Giriş noktası
 ```
 
-`repository/` altındaki dosyalar yalnızca soyut (abstract) sözleşmeleri
-içerir; herhangi bir implementasyon veya iş mantığı barındırmaz.
+`repository/` altındaki soyut dosyalar (abstract interface) yalnızca sözleşme
+taşır; `repository/excel/` altındaki somut implementasyonlar TASK-005'te
+eklenmiştir (ayrıntı aşağıda).
 
 ## SPR-001 Hedefi (TASK-002: Excel Reader Foundation)
 
@@ -86,3 +87,42 @@ Bu görevde MRP hesabı, netleme veya başka bir iş mantığı yazılmamıştı
   bir sözlük olarak döndürür. Kolon adı değiştirilmez, trim uygulanmaz, veri
   tipi dönüştürülmez — pandas'ın DataFrame oluştururken uyguladığı varsayılan
   tip çıkarımı dışında hiçbir dönüşüm yapılmaz.
+
+## SPR-001 Hedefi (TASK-005: Repository Implementation — Excel)
+
+Bu görevde filtreleme, kolon adı değiştirme veya başka bir iş mantığı
+yazılmamıştır. Amaç, `DataFrameReader` çıktısını (`{sheet_adı: DataFrame}`)
+TASK-001'in soyut repository sözleşmelerine bağlamaktır.
+
+`som_mrp/repository/excel/` altında, her biri yalnızca kendi sheet'lerini
+okuyan 6 implementasyon eklendi. Her repository, kurucuda aldığı DataFrame
+sözlüğünü kendi `sheet_names`'ine göre daraltır ve ilgili DataFrame(ler)i
+hiçbir işlemden geçirmeden döndürür:
+
+| Repository | Sheet(ler) |
+|---|---|
+| `ExcelBOMRepository` | ürün ağacı yapısı |
+| `ExcelDemandRepository` | Yi Sipariş, YD Sipariş, Yİ Öngörü |
+| `ExcelInventoryRepository` | Somsan HMD-YRM, Som HMD-YRM, mamul stok, fason stok |
+| `ExcelPurchaseRepository` | açık satın alma siparişleri |
+| `ExcelProductionRepository` | üretim içi kazan, üretim makine içleri, fason onay |
+| `ExcelHistoryRepository` | satın alma geçmiş, geçmiş somsan-som, tüketim özet |
+
+Sheet-repository eşlemesi, bu görevde iş mantığı yazılmadığı için
+yalnızca isimlendirmeye dayanan bir gruplamadır; satır/kolon bazlı
+filtreleme ileri bir TASK'a bırakılmıştır.
+
+Bu ham (raw) DataFrame repository aşamasında satır düzeyinde kimlik veya
+filtreleme semantiği yoktur. `get_by_id()` ve öğe bazlı metodlar
+(`get_demand_for_item`, `get_stock_for_item` vb.) bunu gizlemek yerine
+bilerek `NotImplementedError` fırlatır — hiçbiri `get_all()`'a
+delegasyon yapmaz. Her iki soyut sözleşme ayrı tutulmuştur:
+
+- `som_mrp/repository/*.py` (TASK-001): domain seviyesi, öğe bazlı
+  sözleşmeler (`BOMRepository`, `DemandRepository` vb.) — değiştirilmedi.
+- `som_mrp/repository/excel/raw_dataframe_repository.py` (TASK-005):
+  `RawDataFrameRepository` — yalnızca `get_all()`, `get_sheet()` ve
+  `sheet_names` taşıyan, ham/filtresiz DataFrame sözleşmesi. Her 6
+  implementasyon bu sözleşmeyi de açıkça uygular. `get_sheet()`,
+  repository'nin kapsamı dışında bir sheet adı istenirse `KeyError`
+  fırlatır (sessizce `None` dönmez).
