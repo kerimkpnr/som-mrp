@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Environments
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+.spyproject/
+
+# Excel temporary files
+~$*.xlsx
+
+# Generated outputs
+data/output/
+data/archive/
+
+# Logs
+*.log
+
+# OS
+Thumbs.db
+.DS_Store
