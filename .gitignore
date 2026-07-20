@@ -25,3 +25,8 @@ data/archive/
 # OS
 Thumbs.db
 .DS_Store
+
+# ERP Input Files
+data/input/*.xlsx
+data/input/*.xls
+data/input/*.csv
