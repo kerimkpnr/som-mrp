@@ -25,7 +25,7 @@ som_mrp/
     domain/        # Domain modelleri (henüz boş — iskelet)
     engine/        # MRP hesaplama motoru (henüz boş — iskelet)
     errors/        # Özel hata tipleri (reader_errors.py, schema_errors.py)
-    readers/       # Excel Reader Foundation + Schema Inspector (workbook_loader, sheet_registry, excel_reader, workbook_schema_inspector)
+    readers/       # Excel Reader Foundation + Schema Inspector + DataFrame Reader (workbook_loader, sheet_registry, excel_reader, workbook_schema_inspector, dataframe_reader)
     repository/    # Repository sözleşmeleri (abstract interface'ler)
     validation/    # Sheet contract validator (header seviyesi)
     reports/       # Rapor üretimi (henüz boş — iskelet)
@@ -74,3 +74,15 @@ Tüm sonuçlar `docs/TASK-003_WORKBOOK_SCHEMA.md` içinde raporlanmıştır.
 - `SheetRegistry`, gerçek workbook adlarıyla karşılaştırılıp düzeltildi
   (çoğunlukla büyük/küçük harf farkı) ve eksik olan `satın alma geçmiş`
   sheet'i (`SATIN_ALMA_GECMISI`) eklendi — ayrıntı için schema raporuna bakınız.
+
+## SPR-001 Hedefi (TASK-004: DataFrame Reader)
+
+Bu görevde MRP hesabı, netleme veya başka bir iş mantığı yazılmamıştır. Amaç,
+`ExcelReader` ile doğrulanmış workbook'un sheet'lerini pandas DataFrame'e
+çevirmektir.
+
+- `DataFrameReader` (`som_mrp/readers/dataframe_reader.py`): `ExcelReader`'dan
+  doğrulanmış `Workbook`'u alır, her sheet'i `{sheet_adı: DataFrame}` şeklinde
+  bir sözlük olarak döndürür. Kolon adı değiştirilmez, trim uygulanmaz, veri
+  tipi dönüştürülmez — pandas'ın DataFrame oluştururken uyguladığı varsayılan
+  tip çıkarımı dışında hiçbir dönüşüm yapılmaz.
